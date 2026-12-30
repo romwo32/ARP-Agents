@@ -1,58 +1,62 @@
-# ARP – Android Robotic Project
+# ARP · Android-Fahrtest
 
-## Aktueller Entwicklungsstand · 30.12.2026
+**Arbeitsstand vom 30.12.2026** · Für die Weiterentwicklung das gesamte Repository klonen. In Android Studio diesen Ordner öffnen, Gradle synchronisieren, das Modul **handy** und ein virtuelles Android-Gerät auswählen und **Run** drücken. Die Startklasse ist [TestActivity](handy/src/main/java/com/hbrs/TestActivity.java). Der Emulator benötigt kein verbundenes Handy.
 
-**[ARP-Android-Test](ARP-Android-Test)** ist der Ausgangspunkt für die weitere Entwicklung des virtuellen Fahrtests. Das ganze Repository klonen und in Android Studio den Ordner `ARP-Android-Test` öffnen. Das Modul **handy** auf einem virtuellen Android-Gerät starten. Die Startklasse heißt `TestActivity`.
+Die Simulation liegt in [versuch](versuch/com/hbrs). Für gemeinsame Änderungen an der Bildverarbeitung und Fahrlogik bearbeitet ihr die [Originalklassen](original/src/main/java/com/hbrs). Das Modul `handy` kompiliert sie direkt mit.
 
-Der Roboter folgt dem Ball ohne Countdown, sucht ihn bei Verlust bis zu 360° und hält nach einer erfolglosen Runde an. Diese Erweiterungen laufen im Fahrtest. Die gemeinsame Android-App liegt in [BALLVERFOLGUNG-FINAL](BALLVERFOLGUNG-FINAL). Beide Ordner zusammen behalten.
+Hier steckt die Simulation an den beiden Enden der Android-App. Eine virtuelle Kamera erzeugt Pixel. Ein virtueller Kettenroboter liest die Motorpakete. Dazwischen laufen die Android-Klassen der App einschließlich OpenCV, Kalibrierung und Stopp.
 
-**Geprüft am 30.12.2026** · Debug-Build und lokale Tests. Die Prüfung am Fahrzeug steht aus. [Aufgabenplan für Roman und Daniel](PROJEKTPLAN.md)
+## Die installierte Original-App testen
 
-Ein Android-Handy steuert über Bluetooth einen Kettenroboter mit Open Robotic Board (ORB).
+Zuerst im Projektordner `.\gradlew.bat :original:assembleDebug :original:assembleDebugAndroidTest` ausführen.
 
-**[BALLVERFOLGUNG-FINAL](BALLVERFOLGUNG-FINAL)** ist die separat installierbare Version zum Testen der autonomen Fahrt. Sie wählt den rundesten roten Kandidaten, schätzt den Abstand nach einer Messung bei 50 cm und folgt dem Ball. [Zur Anleitung und zum Testablauf](BALLVERFOLGUNG-FINAL/README.md)
+1. Den echten Roboter ausschalten. Das Handy entsperren und über USB-Debugging oder drahtloses Debugging mit dem PC verbinden. Es darf genau ein Handy verbunden sein.
+2. **Original-App-testen.cmd** auf dem PC doppelklicken. Das Fenster offen lassen.
+3. Der Starter prüft das Paket `com.hbrs.arp.ballverfolgung`. Fehlt es, installiert er die vorhandene Debug-APK aus `build/original/outputs/apk/debug/`. Eine abweichende Installation wird nicht überschrieben. Der SHA-256-Wert muss mit der lokalen APK übereinstimmen.
+4. Eine kleine, separat signierte Android-Testinstallation mit demselben Entwicklungsschlüssel öffnet die echte `MainActivity2` im Prozess dieser App. Der Test tauscht die Hardwareverbindung zur Laufzeit aus. Die originale APK bleibt unverändert.
+5. Mit der Android-Zurück-Taste den Test beenden. Ein normaler Start der App über ihr Symbol verwendet wieder die echte Hardware.
 
-**[AKTUELLES-PROJEKT](AKTUELLES-PROJEKT)** bleibt als bisherige gemeinsame App erhalten. Die folgenden Abschnitte beschreiben diese Version mit automatischer Ausrichtung.
+**Automatischer-Test.cmd** prüft auf demselben Weg die Referenzmessung, den direkten Fahrtbeginn, den Zielstopp, das Wiederanfahren und den Suchstopp nach einer Umdrehung. Das Ergebnis erscheint im Windows-Fenster. Das Handy währenddessen entsperrt lassen und nicht bedienen.
 
-## Was schon funktioniert
+Beide Starter installieren oder aktualisieren nur das separate Testpaket, falls die Original-App bereits vorhanden ist. Die Testinstallation braucht kein eigenes Startsymbol. Die Einstellungen unter „Bild und Farbe“ werden beim Test der Original-App wie gewohnt in dieser App gespeichert.
 
-- Vier Richtungstasten: halten zum Fahren, loslassen zum Stoppen.
-- Joystick für Geschwindigkeit und Drehen: gedrückt halten, Loslassen stoppt.
-- Bluetooth-Verbindung zum ORB: M1 links, M4 rechts.
-- Livebild der Handykamera in einer eigenen Ansicht.
-- Rote Pixel erkennen und den größten ausreichend runden Ballkandidaten mit Mittelpunkt und Durchmesser markieren.
-- Beim Öffnen der Kamera stoppt die Fahrt. Nach dem Zurückwechseln bleibt der Roboter stehen.
-- Optional am Ball ausrichten: langsam links/rechts drehen und innerhalb der Bildmitte stoppen.
+## Ohne PC auf dem Handy
 
-Die HSV-Farbprüfung bleibt erhalten. OpenCV prüft die Konturen der Farbmaske auf Kreisförmigkeit über 0,85 und mindestens 200 Pixel² Fläche. Von den passenden Kandidaten wird der größte ausgewählt. Das ist eine einfache Formprüfung: Eine rote kreisförmige Scheibe kann ebenfalls passen. Nur der bewusst eingeschaltete Modus **Am Ball ausrichten** darf Drehbefehle auslösen. Er stoppt in der Bildmitte oder ohne erkannten Ball; vorwärts fährt der Roboter dabei nicht. Kamera und Fahrt müssen auf dem verwendeten Handy mit dem Roboter geprüft werden.
+Die Datei [handy-debug.apk](handy/build/outputs/apk/debug/handy-debug.apk) aufs Handy übertragen und installieren. **ARP Fahrtest** läuft neben der echten App. Das ist eine eigene Android-App, die dieselben Quelldateien direkt aus dem Projekt kompiliert. Sie benötigt weder Kamera- noch Bluetooth-Rechte. Für den Test der bereits installierten Original-APK verwende den Windows-Starter oben.
 
-## Frühere Version AKTUELLES-PROJEKT in Android Studio öffnen
+## Den Ball setzen
 
-1. Repository klonen oder herunterladen.
-2. Den Unterordner **AKTUELLES-PROJEKT** öffnen.
-3. Gradle synchronisieren; JDK 21 und Android SDK 36 verwenden.
-4. Handy per USB verbinden und **app** starten.
-5. Auf dem Handy **Roboter 4 Tasten** öffnen.
+- Das Testfeld misst zuerst mit der echten Funktion „50 cm merken“ einen mittigen Ball. Danach erscheint er weiter weg.
+- Tippe im Feld auf die gewünschte Position. Außerhalb des blauen Sichtfelds beginnt eine Suche. War die Automatik aus, drückt der Test bei erfolgreicher Erkennung einmal die echte Taste „Folgen“. Die Fahrt beginnt sofort. Du kannst auch direkt „Folgen“ oder „Nur ausrichten“ drücken.
+- Ziehe den Ball während der Fahrt in eine Kurve. Der enge hellblaue Bereich markiert die Mitte. Der gestrichelte Kreis zeigt den gewünschten Abstand von 40 cm. Das kleine Kamerabild darunter zeigt die Auswertung von OpenCV.
+- Erreicht der Roboter den Zielabstand, verfolgt er den Ball seitlich durch Drehen und fährt bei über 45 cm weiter.
+- Verschwindet der Ball beim Folgen, dreht sich der Roboter auf der Stelle. Erkennt OpenCV den Ball wieder, folgt der Roboter ihm sofort weiter. Nach einer vollen Drehung ohne Treffer erscheint „Ball nicht im Sichtfeld“. Mit „Suche“ oder einem neuen Tipp startest du wieder. „Ball aus“ und „Ball ein“ simulieren den Verlust.
+- Die Suchfunktion im Fahrtest liest den simulierten Drehwinkel aus. Die normale App für den echten Roboter bleibt unverändert.
+- „Stopp“ hält an. „Reset“ stellt den Versuch an den Anfang und misst erneut. „Manuell“ gibt Joystick und Tasten frei. Die Schaltfläche für die Kamera kehrt zum Versuch zurück.
+- Die Werte M1 und M4 sind die Rohwerte im ORB-Paket. Bei normaler Vorwärtsfahrt ist M1 wegen der Montage negativ und M4 positiv.
 
-Die [App-Anleitung](AKTUELLES-PROJEKT/README.md) erklärt Bedienung, Code, Motorberechnung und Gerätetests.
+## Welche Teile laufen wirklich?
 
-## Wo steht was?
-
-| Pfad | Inhalt |
+| Teil | Im Versuch |
 | --- | --- |
-| [AKTUELLES-PROJEKT/](AKTUELLES-PROJEKT) | Aktuelle gemeinsame App. |
-| [MainActivity2.java](AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/MainActivity2.java) | Fahrbuttons, Joystick, Bluetooth und Wechsel zur Kamera. |
-| [DriveMixer.java](AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/DriveMixer.java) | Joystickwerte in Geschwindigkeiten der beiden Ketten umrechnen. |
-| [DrivePadView.java](AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/DrivePadView.java) | Joystick zeichnen. |
-| [CameraPreviewController.java](AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/CameraPreviewController.java) | Kameravorschau öffnen und schließen. |
-| [BildAnalyse.java](AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/BildAnalyse.java) | Pixelrechnung und Markierung des roten Objekts. |
-| `AKTUELLES-PROJEKT/app/src/main/java/com/hbrs/ORB/` | Kommunikation mit dem Board. |
-| `ButtonDemo/`, `Fernsteuerung-2026-11-23/` | Frühere Versionen; bei der Zusammenführung unverändert gelassen. |
-| [PROJEKTPLAN.md](PROJEKTPLAN.md) | Arbeitsteilung, offene Tests und Abgabe. |
-| Die beiden ZIP-Dateien | Frühere Projektstände und Kursmaterial. |
+| Handy-Kamera und CameraX-Aufnahme | Ein Testbild mit 640 × 300 Pixeln ersetzt die Aufnahme. |
+| Bildanalyse | Die echte `BildAnalyse.analyze()` liest das Bild über `ImageProxy.toBitmap()`. Die App erkennt die Farbe und sucht die rundeste Kontur mit OpenCV. |
+| Steuerung | Der echte `BallModus` und `BallFahrt` bestimmen den Fahrbefehl. Die App erzeugt über `MainActivity2.motoren()` die ORB-Werte. |
+| Bluetooth und Board | Der Funkweg bleibt aus. Der Test liest die Daten aus `ORB.fill()` vor dem Bluetooth-Transport. |
+| Mechanik | Das Modell rechnet mit 22 cm Spurweite, 80° horizontalem Sichtfeld und etwa 26 cm/s bei Motorwert 350. Schlupf, Verzögerungen und Bremsweg sind nicht vermessen. |
 
-## Weiterarbeiten
+Ein Test mit realer Kamera, wechselndem Licht und echten Ketten bleibt erforderlich. Wenn die Bilddrehung in der Original-App eingeschaltet ist, wirkt sie auch im Test. Zum Probieren einer normalen Montage in „Bild und Farbe“ die Drehung ausschalten.
 
-Neue Funktionen auf einem Branch entwickeln, prüfen und anschließend in die gemeinsame App übernehmen. Die alten Ordner dienen als Vergleich; neue Änderungen zur Ballverfolgung gehören nach `BALLVERFOLGUNG-FINAL`. Der [frühere ML-Entwurf](docs/Projektplan-2026-11-18.md) bleibt als historische Planung erhalten.
+## Quellcode und Build
 
-Die ORB-Klassen stammen aus dem Kursmaterial von Thomas Breuer. Herkunftshinweise stehen in den Dateien. [MIT-Lizenz](LICENSE)
+- [Fahrversuch.java](versuch/com/hbrs/Fahrversuch.java) verbindet Testbild, originale Oberfläche und echte Motorpakete.
+- [Testfeld.java](versuch/com/hbrs/Testfeld.java) berechnet die virtuelle Welt und die Kamerapixel.
+- [OriginalAppTest.java](test/com/hbrs/OriginalAppTest.java) startet die installierte APK interaktiv oder automatisch.
+
+Den Ordner `ARP-Android-Test` in Android Studio öffnen. Das Modul `original` ist enthalten. Für einen direkten Start ohne Original-APK das Modul `handy` wählen. Die Ausgaben des Tests bleiben im Testprojekt.
+
+```powershell
+.\gradlew.bat :handy:assembleDebug :original:assembleDebug :original:assembleDebugAndroidTest :original:testDebugUnitTest :handy:lintDebug
+```
+
+Der Windows-Starter erwartet die APK aus dem normalen Debug-Build der fertigen App. Wenn ihr die App ändert, baut auch diese Debug-APK und den Test neu. Auf dem Handy muss genau diese Version installiert sein.

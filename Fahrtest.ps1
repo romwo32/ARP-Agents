@@ -4,13 +4,10 @@ $adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 if ($env:ANDROID_HOME) { $adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe' }
 if (!(Test-Path -LiteralPath $adb)) { throw 'Android SDK Platform Tools fehlen.' }
 
-$original = Join-Path $PSScriptRoot '..\ARP-Final\BALLVERFOLGUNG-FINAL\app\build\outputs\apk\debug\app-debug.apk'
-if (!(Test-Path -LiteralPath $original)) {
-    $original = Join-Path $PSScriptRoot '..\BALLVERFOLGUNG-FINAL\app\build\outputs\apk\debug\app-debug.apk'
-}
+$original = Join-Path $PSScriptRoot 'build\original\outputs\apk\debug\original-debug.apk'
 $test = Join-Path $PSScriptRoot 'build\original\outputs\apk\androidTest\debug\original-debug-androidTest.apk'
 if (!(Test-Path -LiteralPath $test)) { throw 'Die Test-APK fehlt. Zuerst gradlew.bat :original:assembleDebugAndroidTest ausfuehren.' }
-if (!(Test-Path -LiteralPath $original)) { throw 'Die fertige app-debug.apk fehlt. Zuerst BALLVERFOLGUNG-FINAL bauen.' }
+if (!(Test-Path -LiteralPath $original)) { throw 'Die fertige app-debug.apk fehlt. Zuerst gradlew.bat :original:assembleDebug ausfuehren.' }
 
 $geraete = @(& $adb devices | Where-Object { $_ -match '^\S+\s+device$' })
 if ($geraete.Count -ne 1) {

@@ -1,0 +1,27 @@
+name: Import verified ARP baseline once
+on:
+  push:
+    branches: [setup/import-arp]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import project without running source code
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "369694ce2930743312f432f681b577246af42589"
+          git fetch --no-tags https://github.com/romwo32/ARP.git refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = "a07fe06322f3f055525906f8890f2eb5ccfe0003"
+          git config user.name "Roman"
+          git config user.email "187211531+romwo32@users.noreply.github.com"
+          git commit-tree FETCH_HEAD^{tree} -p FETCH_HEAD -p HEAD -m 'ARP-Agents: Import ARP a07fe06 (2026-12-30)' > "$RUNNER_TEMP/arp-commit"
+          base=$(cat "$RUNNER_TEMP/arp-commit")
+          git push --atomic origin "$base:refs/heads/main" "$base:refs/heads/integration" "$base:refs/heads/feature/01" "$base:refs/heads/feature/02" "$base:refs/heads/feature/03" "$base:refs/heads/feature/04" "$base:refs/heads/feature/05"
